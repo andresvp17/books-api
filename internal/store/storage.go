@@ -21,6 +21,13 @@ type Books interface {
 	Delete(context.Context, string) error
 }
 
+type Users interface {
+	GetbyID(context.Context, int64) (*models.User, error)
+	GetByEmail(context.Context, string) (*models.User, error)
+	Create(context.Context, *models.User) error
+	Delete(context.Context, int64) error
+}
+
 type Storage struct {
 	Books
 }

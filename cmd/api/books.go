@@ -25,9 +25,9 @@ func (app *Application) getBookHandler(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	isbn := vars["isbn"]
 
-	// bookCtx := getBookFromCtx(r)
+	c := r.Context()
 
-	book, err := app.Storage.GetByIsbn(r.Context(), isbn)
+	book, err := app.Storage.GetByIsbn(c, isbn)
 
 	if err != nil {
 		app.internalServerError(w, r, err)
@@ -79,9 +79,9 @@ func (app *Application) deleteBookHandler(w http.ResponseWriter, r *http.Request
 	vars := mux.Vars(r)
 	isbn := vars["isbn"]
 
-	ctx := r.Context()
+	c := r.Context()
 
-	if err := app.Storage.Delete(ctx, isbn); err != nil {
+	if err := app.Storage.Delete(c, isbn); err != nil {
 		switch {
 		case errors.Is(err, store.ErrorNotFound):
 			app.notFoundResponse(w, r, err)
@@ -140,9 +140,9 @@ func (app *Application) updateBookHandler(w http.ResponseWriter, r *http.Request
 		book.Title = *payload.Title
 	}
 
-	ctx := r.Context()
+	c := r.Context()
 
-	if err := app.Storage.Update(ctx, book); err != nil {
+	if err := app.Storage.Update(c, book); err != nil {
 		app.internalServerError(w, r, err)
 	}
 

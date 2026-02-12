@@ -2,6 +2,7 @@ package main
 
 import (
 	"books-api/internal/store"
+	"books-api/internal/store/jsonstore"
 	"log"
 	"os"
 
@@ -20,7 +21,11 @@ func main() {
 	}
 
 	var db store.Storage
-	jsonStorage := store.NewJSONStore("./books.json")
+	jsonStorage, storeErr := jsonstore.NewBooksJSONStore("./books.json")
+
+	if storeErr != nil {
+		return
+	}
 
 	db = store.Storage{
 		Books: jsonStorage,
