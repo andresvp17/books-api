@@ -10,10 +10,6 @@ import (
 	"github.com/gorilla/mux"
 )
 
-// type bookKey string
-
-// const bookContext bookKey = "book"
-
 type CreateBookPayload struct {
 	Author           string `json:"author"`
 	Isbn             string `json:"isbn"`
@@ -27,7 +23,7 @@ func (app *Application) getBookHandler(w http.ResponseWriter, r *http.Request) {
 
 	c := r.Context()
 
-	book, err := app.Storage.GetByIsbn(c, isbn)
+	book, err := app.Storage.Books.GetByIsbn(c, isbn)
 
 	if err != nil {
 		app.internalServerError(w, r, err)
@@ -42,6 +38,11 @@ func (app *Application) getBookHandler(w http.ResponseWriter, r *http.Request) {
 
 func (app *Application) createBookHandler(w http.ResponseWriter, r *http.Request) {
 	var bookPayload CreateBookPayload
+
+	user, ok := r.Context().Value(UserCtx).(*models.User)
+	if !ok {
+		app.internalServerError(w, r, errors.New("user context missing or invalid"))
+	}
 
 	if err := readJSON(w, r, &bookPayload); err != nil {
 		app.badRequestResponse(w, r, err)
@@ -60,11 +61,11 @@ func (app *Application) createBookHandler(w http.ResponseWriter, r *http.Request
 		FirstPublishYear: bookPayload.FirstPublishYear,
 		CreatedAt:        time.Now(),
 		UpdatedAt:        time.Now(),
+		UserID:           user.ID,
 	}
-
 	c := r.Context()
 
-	if err := app.Storage.Create(c, book); err != nil {
+	if err := app.Storage.Books.Create(c, book); err != nil {
 		app.internalServerError(w, r, err)
 		return
 	}
@@ -81,7 +82,7 @@ func (app *Application) deleteBookHandler(w http.ResponseWriter, r *http.Request
 
 	c := r.Context()
 
-	if err := app.Storage.Delete(c, isbn); err != nil {
+	if err := app.Storage.Books.Delete(c, isbn); err != nil {
 		switch {
 		case errors.Is(err, store.ErrorNotFound):
 			app.notFoundResponse(w, r, err)
@@ -110,7 +111,7 @@ func (app *Application) updateBookHandler(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	book, err := app.Storage.GetByIsbn(r.Context(), isbn)
+	book, err := app.Storage.Books.GetByIsbn(r.Context(), isbn)
 	if err != nil {
 		if errors.Is(err, store.ErrorNotFound) {
 			app.notFoundResponse(w, r, err)
@@ -142,7 +143,7 @@ func (app *Application) updateBookHandler(w http.ResponseWriter, r *http.Request
 
 	c := r.Context()
 
-	if err := app.Storage.Update(c, book); err != nil {
+	if err := app.Storage.Books.Update(c, book); err != nil {
 		app.internalServerError(w, r, err)
 	}
 

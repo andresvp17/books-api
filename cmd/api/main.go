@@ -1,6 +1,8 @@
 package main
 
 import (
+	"books-api/internal/auth"
+	"books-api/internal/env"
 	"books-api/internal/store"
 	"books-api/internal/store/jsonstore"
 	"log"
@@ -21,19 +23,30 @@ func main() {
 	}
 
 	var db store.Storage
-	jsonStorage, storeErr := jsonstore.NewBooksJSONStore("./books.json")
+	jsonStorage, bookStoreErr := jsonstore.NewBooksJSONStore("./books.json")
+	jsonUserStore, userStoreErr := jsonstore.NewUsersJSONStore("./users.json")
+	jsonRoleStore := jsonstore.NewRoleJSONStore("./roles.json")
 
-	if storeErr != nil {
+	if bookStoreErr != nil {
+		return
+	}
+
+	if userStoreErr != nil {
 		return
 	}
 
 	db = store.Storage{
 		Books: jsonStorage,
+		Users: jsonUserStore,
+		Roles: jsonRoleStore,
 	}
+
+	tokenConfig := auth.NewJWTAuthenticator(env.GetString("SECRET", "fallback"), "booksapi", "booksapi")
 
 	app := &Application{
 		Configuration: config,
 		Storage:       db,
+		Auth:          tokenConfig,
 	}
 
 	mux := app.mount()

@@ -68,9 +68,9 @@ func (s *BooksJSONStore) saveToDisk() error {
 	return encoder.Encode(s.cache)
 }
 
-func (s *BooksJSONStore) GetByIsbn(ctx context.Context, isbn string) (*models.Book, error) {
-	if ctx.Err() != nil {
-		return nil, ctx.Err()
+func (s *BooksJSONStore) GetByIsbn(c context.Context, isbn string) (*models.Book, error) {
+	if c.Err() != nil {
+		return nil, c.Err()
 	}
 
 	s.mu.RLock()
@@ -86,9 +86,9 @@ func (s *BooksJSONStore) GetByIsbn(ctx context.Context, isbn string) (*models.Bo
 	return nil, store.ErrorNotFound
 }
 
-func (s *BooksJSONStore) Create(ctx context.Context, book *models.Book) error {
-	if ctx.Err() != nil {
-		return ctx.Err()
+func (s *BooksJSONStore) Create(c context.Context, book *models.Book) error {
+	if c.Err() != nil {
+		return c.Err()
 	}
 
 	s.mu.Lock()

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "d79e90ab-3204-46a3-ae4d-59f1a315989d",
+    "name": "user",
+    "description": "regular user",
+    "level": 1
+  },
+  {
+    "id": "6ca44d2b-fc93-479c-b511-3903997bbd09",
+    "name": "admin",
+    "description": "user who controls",
+    "level": 2
+  }
+]

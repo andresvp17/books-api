@@ -10,4 +10,5 @@ type Book struct {
 	FirstPublishYear int       `json:"first_publish_year"`
 	CreatedAt        time.Time `json:"created_at"`
 	UpdatedAt        time.Time `json:"updated_At"`
+	UserID           string    `json:"user_id"`
 }

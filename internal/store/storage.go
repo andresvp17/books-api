@@ -22,12 +22,18 @@ type Books interface {
 }
 
 type Users interface {
-	GetbyID(context.Context, int64) (*models.User, error)
+	GetByID(context.Context, string) (*models.User, error)
 	GetByEmail(context.Context, string) (*models.User, error)
 	Create(context.Context, *models.User) error
-	Delete(context.Context, int64) error
+	Delete(context.Context, string) error
+}
+
+type Roles interface {
+	GetByName(context.Context, string) (*models.Role, error)
 }
 
 type Storage struct {
 	Books
+	Users
+	Roles
 }

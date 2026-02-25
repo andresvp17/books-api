@@ -1,0 +1,13 @@
+[
+  {
+    "id": "27848bb9-f8a2-404b-9f48-c917f3d6425a",
+    "username": "andresvp18",
+    "email": "andres.aevp68@gmail.com",
+    "password": {
+      "Hash": "JDJhJDEwJFB6c0NQakFLczlhLjN1bzh2RTZjV092RlRPL052LkdqZno3QjNzdWZRZE1wWWZiSDZoaU91"
+    },
+    "created_at": "2026-02-24T14:27:05.6673807-04:00",
+    "updated_at": "2026-02-24T14:27:05.6673807-04:00",
+    "role": "user"
+  }
+]

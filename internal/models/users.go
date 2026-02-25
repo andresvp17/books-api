@@ -17,13 +17,12 @@ type Password struct {
 }
 
 type User struct {
-	ID        int64     `json:"id"`
+	ID        string    `json:"id"`
 	Username  string    `json:"username"`
 	Email     string    `json:"email"`
-	Password  Password  `json:"-"`
+	Password  Password  `json:"password"`
 	CreatedAt time.Time `json:"created_at"`
-	IsActive  bool      `json:"is_active"`
-	RoleID    int64     `json:"role_id"`
+	UpdatedAt time.Time `json:"updated_at"`
 	Role      string    `json:"role"`
 }
 

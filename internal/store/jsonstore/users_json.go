@@ -75,7 +75,7 @@ func (u *UsersJSONStore) saveToDisk() error {
 	return encoder.Encode(u.cache)
 }
 
-func (u *UsersJSONStore) GetByID(c context.Context, id int64) (*models.User, error) {
+func (u *UsersJSONStore) GetByID(c context.Context, id string) (*models.User, error) {
 	if c.Err() != nil {
 		return nil, c.Err()
 	}
@@ -120,7 +120,11 @@ func (u *UsersJSONStore) Create(c context.Context, user *models.User) error {
 	defer u.mu.Unlock()
 
 	for i := range u.cache {
-		if u.cache[i].ID == user.ID {
+		if u.cache[i].Email == user.Email {
+			return store.ErrorConflict
+		}
+
+		if u.cache[i].Username == user.Username {
 			return store.ErrorConflict
 		}
 	}
@@ -168,7 +172,7 @@ func (u *UsersJSONStore) Update(c context.Context, user *models.User) error {
 	return nil
 }
 
-func (u *UsersJSONStore) Delete(c context.Context, id int64) error {
+func (u *UsersJSONStore) Delete(c context.Context, id string) error {
 	if c.Err() != nil {
 		return c.Err()
 	}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"books-api/internal/auth"
 	"books-api/internal/store"
 	"log"
 	"net/http"
@@ -11,6 +12,7 @@ import (
 type Application struct {
 	Configuration configuration
 	Storage       store.Storage
+	Auth          auth.Authenticator
 }
 
 type configuration struct {
@@ -20,14 +22,24 @@ type configuration struct {
 func (app *Application) mount() http.Handler {
 	mux := mux.NewRouter()
 
-	versionOne := mux.PathPrefix("/v1").Subrouter()
-	booksSubroute := versionOne.PathPrefix("/books").Subrouter()
+	v1 := mux.PathPrefix("/v1").Subrouter()
 
-	versionOne.HandleFunc("/health", app.HealthCheckHandler).Methods("GET")
-	booksSubroute.HandleFunc("/", app.createBookHandler).Methods("POST")
-	booksSubroute.HandleFunc("/{isbn}", app.updateBookHandler).Methods("PATCH")
-	booksSubroute.HandleFunc("/{isbn}", app.getBookHandler).Methods("GET")
-	booksSubroute.HandleFunc("/{isbn}", app.deleteBookHandler).Methods("DELETE")
+	//PUBLIC ROUTES
+	v1.HandleFunc("/health", app.HealthCheckHandler).Methods("GET")
+	v1.HandleFunc("/auth/token", app.createAuthToken).Methods("POST")
+
+	v1.HandleFunc("/users", app.registerUserHandler).Methods("POST")
+	v1.HandleFunc("/users", app.listUserHandlers).Methods("GET")
+	v1.HandleFunc("/{id}", app.getUserHandler).Methods("GET")
+	v1.HandleFunc("/{isbn}", app.getBookHandler).Methods("GET")
+
+	protected := v1.PathPrefix("/").Subrouter()
+	protected.Use(app.AuthTokenMiddliware)
+
+	//PROTECTED ROUTES
+	protected.HandleFunc("/books", app.createBookHandler).Methods("POST")
+	protected.HandleFunc("/books/{isbn}", app.updateBookHandler).Methods("PATCH")
+	protected.HandleFunc("/books/{isbn}", app.deleteBookHandler).Methods("DELETE")
 
 	return mux
 }
@@ -39,6 +51,5 @@ func (app *Application) run(mux http.Handler) error {
 	}
 
 	log.Printf("Server running on port %s", app.Configuration.addr)
-
 	return server.ListenAndServe()
 }
