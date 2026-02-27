@@ -29,7 +29,7 @@ type Users interface {
 }
 
 type Roles interface {
-	GetByName(context.Context, string) (*models.Role, error)
+	GetByName(context.Context, models.RoleField) (*models.Role, error)
 }
 
 type Storage struct {

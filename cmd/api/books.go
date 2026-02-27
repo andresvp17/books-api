@@ -17,12 +17,16 @@ type CreateBookPayload struct {
 	FirstPublishYear int    `json:"first_publish_year"`
 }
 
+type UpdateBookPayload struct {
+	Title  *string `json:"title" validate:"omitempty,max=100"`
+	Author *string `json:"author" validte:"omitempty,max=100"`
+}
+
 func (app *Application) getBookHandler(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	isbn := vars["isbn"]
 
 	c := r.Context()
-
 	book, err := app.Storage.Books.GetByIsbn(c, isbn)
 
 	if err != nil {
@@ -51,6 +55,12 @@ func (app *Application) createBookHandler(w http.ResponseWriter, r *http.Request
 
 	if err := Validate.Struct(bookPayload); err != nil {
 		app.badRequestResponse(w, r, err)
+		return
+	}
+
+	_, err := app.Storage.Books.GetByIsbn(r.Context(), bookPayload.Isbn)
+	if err == nil {
+		app.conflictResponse(w, r, errors.New("this book already exists"))
 		return
 	}
 
@@ -94,11 +104,6 @@ func (app *Application) deleteBookHandler(w http.ResponseWriter, r *http.Request
 	}
 
 	w.WriteHeader(http.StatusNoContent)
-}
-
-type UpdateBookPayload struct {
-	Title  *string `json:"title" validate:"omitempty,max=100"`
-	Author *string `json:"author" validte:"omitempty,max=100"`
 }
 
 func (app *Application) updateBookHandler(w http.ResponseWriter, r *http.Request) {

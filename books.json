@@ -1,128 +1,128 @@
 [
- {
-  "author": "F. Scott Fitzgerald",
-  "isbn": "978-0743273565",
-  "title": "The Great Gatsby",
-  "first_publish_year": 1925,
-  "created_at": "2023-01-15T08:30:00Z",
-  "updated_At": "2023-01-20T14:15:00Z",
-  "user_id": ""
- },
- {
-  "author": "George Orwell",
-  "isbn": "978-0451524935",
-  "title": "1984",
-  "first_publish_year": 1949,
-  "created_at": "2023-02-01T09:00:00Z",
-  "updated_At": "2023-02-01T09:00:00Z",
-  "user_id": ""
- },
- {
-  "author": "Jane Austen",
-  "isbn": "978-0141439518",
-  "title": "Pride and Prejudice",
-  "first_publish_year": 1813,
-  "created_at": "2023-03-10T11:45:00Z",
-  "updated_At": "2023-03-12T16:20:00Z",
-  "user_id": ""
- },
- {
-  "author": "Frank Herbert",
-  "isbn": "978-0441013593",
-  "title": "Dune",
-  "first_publish_year": 1965,
-  "created_at": "2023-04-05T10:00:00Z",
-  "updated_At": "2023-06-15T09:30:00Z",
-  "user_id": ""
- },
- {
-  "author": "Gabriel García Márquez",
-  "isbn": "978-0060883287",
-  "title": "One Hundred Years of Solitude",
-  "first_publish_year": 1967,
-  "created_at": "2023-05-20T13:00:00Z",
-  "updated_At": "2023-05-22T08:45:00Z",
-  "user_id": ""
- },
- {
-  "author": "J.D. Salinger",
-  "isbn": "978-0316769488",
-  "title": "The Catcher in the Rye",
-  "first_publish_year": 1951,
-  "created_at": "2023-06-11T15:10:00Z",
-  "updated_At": "2023-06-11T15:10:00Z",
-  "user_id": ""
- },
- {
-  "author": "Douglas Adams",
-  "isbn": "978-0345391803",
-  "title": "The Hitchhiker's Guide to the Galaxy",
-  "first_publish_year": 1979,
-  "created_at": "2023-07-04T12:00:00Z",
-  "updated_At": "2023-08-01T10:00:00Z",
-  "user_id": ""
- },
- {
-  "author": "Toni Morrison",
-  "isbn": "978-1400033416",
-  "title": "Beloved",
-  "first_publish_year": 1987,
-  "created_at": "2023-08-15T14:30:00Z",
-  "updated_At": "2023-09-10T11:20:00Z",
-  "user_id": ""
- },
- {
-  "author": "Margaret Atwood",
-  "isbn": "978-0385490818",
-  "title": "The Handmaid's Tale",
-  "first_publish_year": 1985,
-  "created_at": "2023-09-01T08:15:00Z",
-  "updated_At": "2023-09-05T17:45:00Z",
-  "user_id": ""
- },
- {
-  "author": "Harper Lee",
-  "isbn": "978-0061120084",
-  "title": "To Kill a Mockingbird",
-  "first_publish_year": 1960,
-  "created_at": "2023-10-12T09:00:00Z",
-  "updated_At": "2023-10-12T09:00:00Z",
-  "user_id": ""
- },
- {
-  "author": "Bram Stoker",
-  "isbn": "978-8439731078",
-  "title": "Dracula",
-  "first_publish_year": 1897,
-  "created_at": "2026-02-09T11:10:16.9453402-04:00",
-  "updated_At": "2026-02-09T11:10:16.9453402-04:00",
-  "user_id": ""
- },
- {
-  "author": "Robert C. Martin",
-  "isbn": "978-0135398579",
-  "title": "Clean Code",
-  "first_publish_year": 2008,
-  "created_at": "2026-02-09T11:24:49.7911381-04:00",
-  "updated_At": "2026-02-09T11:24:49.7911381-04:00",
-  "user_id": ""
- },
- {
-  "author": "Eichiro Oda",
-  "isbn": "978-1974755908",
-  "title": "One Piece: Romance Dawn",
-  "first_publish_year": 1997,
-  "created_at": "2026-02-24T15:16:07.4863848-04:00",
-  "updated_At": "2026-02-24T15:16:07.4863848-04:00",
-  "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
- },
- {
-  "author": "Eiichiro Oda",
-  "isbn": "978-1591160571",
-  "title": "One Piece, Vol. 2: Buggy the Clown",
-  "first_publish_year": 1998,
-  "created_at": "2026-02-25T14:35:24.0123666-04:00",
-  "updated_At": "2026-02-25T14:35:24.0123666-04:00",
-  "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
- }
+  {
+    "author": "F. Scott Fitzgerald",
+    "isbn": "978-0743273565",
+    "title": "The Great Gatsby",
+    "first_publish_year": 1925,
+    "created_at": "2023-01-15T08:30:00Z",
+    "updated_At": "2023-01-20T14:15:00Z",
+    "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
+  },
+  {
+    "author": "George Orwell",
+    "isbn": "978-0451524935",
+    "title": "1984",
+    "first_publish_year": 1949,
+    "created_at": "2023-02-01T09:00:00Z",
+    "updated_At": "2023-02-01T09:00:00Z",
+    "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
+  },
+  {
+    "author": "Jane Austen",
+    "isbn": "978-0141439518",
+    "title": "Pride and Prejudice",
+    "first_publish_year": 1813,
+    "created_at": "2023-03-10T11:45:00Z",
+    "updated_At": "2023-03-12T16:20:00Z",
+    "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
+  },
+  {
+    "author": "Frank Herbert",
+    "isbn": "978-0441013593",
+    "title": "Dune",
+    "first_publish_year": 1965,
+    "created_at": "2023-04-05T10:00:00Z",
+    "updated_At": "2023-06-15T09:30:00Z",
+    "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
+  },
+  {
+    "author": "Gabriel García Márquez",
+    "isbn": "978-0060883287",
+    "title": "One Hundred Years of Solitude",
+    "first_publish_year": 1967,
+    "created_at": "2023-05-20T13:00:00Z",
+    "updated_At": "2023-05-22T08:45:00Z",
+    "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
+  },
+  {
+    "author": "J.D. Salinger",
+    "isbn": "978-0316769488",
+    "title": "The Catcher in the Rye",
+    "first_publish_year": 1951,
+    "created_at": "2023-06-11T15:10:00Z",
+    "updated_At": "2023-06-11T15:10:00Z",
+    "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
+  },
+  {
+    "author": "Douglas Adams",
+    "isbn": "978-0345391803",
+    "title": "The Hitchhiker's Guide to the Galaxy",
+    "first_publish_year": 1979,
+    "created_at": "2023-07-04T12:00:00Z",
+    "updated_At": "2023-08-01T10:00:00Z",
+    "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
+  },
+  {
+    "author": "Toni Morrison",
+    "isbn": "978-1400033416",
+    "title": "Beloved",
+    "first_publish_year": 1987,
+    "created_at": "2023-08-15T14:30:00Z",
+    "updated_At": "2023-09-10T11:20:00Z",
+    "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
+  },
+  {
+    "author": "Margaret Atwood",
+    "isbn": "978-0385490818",
+    "title": "The Handmaid's Tale",
+    "first_publish_year": 1985,
+    "created_at": "2023-09-01T08:15:00Z",
+    "updated_At": "2023-09-05T17:45:00Z",
+    "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
+  },
+  {
+    "author": "Harper Lee",
+    "isbn": "978-0061120084",
+    "title": "To Kill a Mockingbird",
+    "first_publish_year": 1960,
+    "created_at": "2023-10-12T09:00:00Z",
+    "updated_At": "2023-10-12T09:00:00Z",
+    "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
+  },
+  {
+    "author": "Bram Stoker",
+    "isbn": "978-8439731078",
+    "title": "Dracula",
+    "first_publish_year": 1897,
+    "created_at": "2026-02-09T11:10:16.9453402-04:00",
+    "updated_At": "2026-02-09T11:10:16.9453402-04:00",
+    "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
+  },
+  {
+    "author": "Robert C. Martin",
+    "isbn": "978-0135398579",
+    "title": "Clean Code",
+    "first_publish_year": 2008,
+    "created_at": "2026-02-09T11:24:49.7911381-04:00",
+    "updated_At": "2026-02-09T11:24:49.7911381-04:00",
+    "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
+  },
+  {
+    "author": "Eichiro Oda",
+    "isbn": "978-1974755908",
+    "title": "One Piece: Romance Dawn",
+    "first_publish_year": 1997,
+    "created_at": "2026-02-24T15:16:07.4863848-04:00",
+    "updated_At": "2026-02-24T15:16:07.4863848-04:00",
+    "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
+  },
+  {
+    "author": "Eiichiro Oda",
+    "isbn": "978-1591160571",
+    "title": "One Piece, Vol. 2: Buggy the Clown",
+    "first_publish_year": 1998,
+    "created_at": "2026-02-25T14:35:24.0123666-04:00",
+    "updated_At": "2026-02-25T14:35:24.0123666-04:00",
+    "user_id": "27848bb9-f8a2-404b-9f48-c917f3d6425a"
+  }
 ]

@@ -16,10 +16,10 @@ type userKey string
 const UserCtx userKey = "user"
 
 type CreateUserPayload struct {
-	Username string `json:"username"`
-	Email    string `json:"email"`
-	Password string `json:"password"`
-	Role     string `json:"role"`
+	Username string           `json:"username"`
+	Email    string           `json:"email"`
+	Password string           `json:"password"`
+	Role     models.RoleField `json:"role"`
 }
 
 func (app *Application) getUserHandler(w http.ResponseWriter, r *http.Request) {
@@ -27,6 +27,17 @@ func (app *Application) getUserHandler(w http.ResponseWriter, r *http.Request) {
 	id := vars["id"]
 
 	c := r.Context()
+	currentUser, ok := c.Value(UserCtx).(*models.User)
+
+	if !ok {
+		app.internalServerError(w, r, errors.New("something went wrong"))
+		return
+	}
+
+	if currentUser.Role == "user" {
+		app.unauthorizedErrorResponse(w, r, errors.New("you are not allowed to use this endpoint"))
+		return
+	}
 
 	user, err := app.Storage.Users.GetByID(c, id)
 	if err != nil {

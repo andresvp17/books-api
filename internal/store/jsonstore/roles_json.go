@@ -16,7 +16,7 @@ func NewRoleJSONStore(filepath string) *RoleJSONStore {
 	return &RoleJSONStore{Filepath: filepath}
 }
 
-func (r *RoleJSONStore) GetByName(c context.Context, slug string) (*models.Role, error) {
+func (r *RoleJSONStore) GetByName(c context.Context, slug models.RoleField) (*models.Role, error) {
 	file, err := os.Open(r.Filepath)
 	if err != nil {
 		if os.IsNotExist(err) {

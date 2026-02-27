@@ -27,11 +27,8 @@ func (app *Application) mount() http.Handler {
 	//PUBLIC ROUTES
 	v1.HandleFunc("/health", app.HealthCheckHandler).Methods("GET")
 	v1.HandleFunc("/auth/token", app.createAuthToken).Methods("POST")
-
 	v1.HandleFunc("/users", app.registerUserHandler).Methods("POST")
-	v1.HandleFunc("/users", app.listUserHandlers).Methods("GET")
-	v1.HandleFunc("/{id}", app.getUserHandler).Methods("GET")
-	v1.HandleFunc("/{isbn}", app.getBookHandler).Methods("GET")
+	v1.HandleFunc("/books/{isbn}", app.getBookHandler).Methods("GET")
 
 	protected := v1.PathPrefix("/").Subrouter()
 	protected.Use(app.AuthTokenMiddliware)
@@ -40,6 +37,8 @@ func (app *Application) mount() http.Handler {
 	protected.HandleFunc("/books", app.createBookHandler).Methods("POST")
 	protected.HandleFunc("/books/{isbn}", app.updateBookHandler).Methods("PATCH")
 	protected.HandleFunc("/books/{isbn}", app.deleteBookHandler).Methods("DELETE")
+	protected.HandleFunc("/users", app.listUserHandlers).Methods("GET")
+	protected.HandleFunc("/users/{id}", app.getUserHandler).Methods("GET")
 
 	return mux
 }
