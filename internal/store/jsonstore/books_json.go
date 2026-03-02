@@ -68,6 +68,24 @@ func (s *BooksJSONStore) saveToDisk() error {
 	return encoder.Encode(s.cache)
 }
 
+func (s *BooksJSONStore) GetBooksByUserID(c context.Context, id string) ([]models.Book, error) {
+	if c.Err() != nil {
+		return nil, c.Err()
+	}
+
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	userBooks := make([]models.Book, 0)
+	for _, book := range s.cache {
+		if book.UserID == id {
+			userBooks = append(userBooks, book)
+		}
+	}
+
+	return userBooks, nil
+}
+
 func (s *BooksJSONStore) GetByIsbn(c context.Context, isbn string) (*models.Book, error) {
 	if c.Err() != nil {
 		return nil, c.Err()

@@ -15,6 +15,7 @@ var (
 )
 
 type Books interface {
+	GetBooksByUserID(context.Context, string) ([]models.Book, error)
 	GetByIsbn(context.Context, string) (*models.Book, error)
 	Create(context.Context, *models.Book) error
 	Update(context.Context, *models.Book) error

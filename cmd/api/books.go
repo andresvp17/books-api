@@ -40,6 +40,27 @@ func (app *Application) getBookHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (app *Application) getBookByUserID(w http.ResponseWriter, r *http.Request) {
+	c := r.Context()
+	user, ok := c.Value(UserCtx).(*models.User)
+
+	if !ok {
+		app.unauthorizedErrorResponse(w, r, errors.New("user not logged"))
+		return
+	}
+
+	books, err := app.Storage.Books.GetBooksByUserID(c, user.ID)
+	if err != nil {
+		app.internalServerError(w, r, err)
+		return
+	}
+
+	if err := app.jsonResponse(w, http.StatusOK, books); err != nil {
+		app.internalServerError(w, r, err)
+		return
+	}
+}
+
 func (app *Application) createBookHandler(w http.ResponseWriter, r *http.Request) {
 	var bookPayload CreateBookPayload
 

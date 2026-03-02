@@ -20,9 +20,9 @@ type configuration struct {
 }
 
 func (app *Application) mount() http.Handler {
-	mux := mux.NewRouter()
+	router := mux.NewRouter()
 
-	v1 := mux.PathPrefix("/v1").Subrouter()
+	v1 := router.PathPrefix("/v1").Subrouter()
 
 	//PUBLIC ROUTES
 	v1.HandleFunc("/health", app.HealthCheckHandler).Methods("GET")
@@ -37,10 +37,11 @@ func (app *Application) mount() http.Handler {
 	protected.HandleFunc("/books", app.createBookHandler).Methods("POST")
 	protected.HandleFunc("/books/{isbn}", app.updateBookHandler).Methods("PATCH")
 	protected.HandleFunc("/books/{isbn}", app.deleteBookHandler).Methods("DELETE")
+	protected.HandleFunc("/books/user", app.getBookByUserID).Methods("GET")
 	protected.HandleFunc("/users", app.listUserHandlers).Methods("GET")
 	protected.HandleFunc("/users/{id}", app.getUserHandler).Methods("GET")
 
-	return mux
+	return router
 }
 
 func (app *Application) run(mux http.Handler) error {
