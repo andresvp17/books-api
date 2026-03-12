@@ -9,6 +9,8 @@ import (
 	"os"
 	"strings"
 	"sync"
+
+	"github.com/google/uuid"
 )
 
 type UsersJSONStore struct {
@@ -75,7 +77,7 @@ func (u *UsersJSONStore) saveToDisk() error {
 	return encoder.Encode(u.cache)
 }
 
-func (u *UsersJSONStore) GetByID(c context.Context, id string) (*models.User, error) {
+func (u *UsersJSONStore) GetByID(c context.Context, id uuid.UUID) (*models.User, error) {
 	if c.Err() != nil {
 		return nil, c.Err()
 	}
@@ -172,7 +174,7 @@ func (u *UsersJSONStore) Update(c context.Context, user *models.User) error {
 	return nil
 }
 
-func (u *UsersJSONStore) Delete(c context.Context, id string) error {
+func (u *UsersJSONStore) Delete(c context.Context, id uuid.UUID) error {
 	if c.Err() != nil {
 		return c.Err()
 	}

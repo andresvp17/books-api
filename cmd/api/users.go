@@ -24,7 +24,12 @@ type CreateUserPayload struct {
 
 func (app *Application) getUserHandler(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
-	id := vars["id"]
+	id, err := uuid.Parse(vars["id"])
+
+	if err != nil {
+		app.internalServerError(w, r, err)
+		return
+	}
 
 	c := r.Context()
 	currentUser, ok := c.Value(UserCtx).(*models.User)
@@ -104,7 +109,7 @@ func (app *Application) registerUserHandler(w http.ResponseWriter, r *http.Reque
 	}
 
 	user := &models.User{
-		ID:        uuid.New().String(),
+		ID:        uuid.New(),
 		Username:  userPayload.Username,
 		Email:     userPayload.Email,
 		Role:      role.Name,

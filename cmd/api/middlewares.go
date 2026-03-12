@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 )
 
 func (app *Application) AuthTokenMiddliware(next http.Handler) http.Handler {
@@ -33,12 +34,18 @@ func (app *Application) AuthTokenMiddliware(next http.Handler) http.Handler {
 
 		claims, ok := jwtToken.Claims.(jwt.MapClaims)
 		if !ok {
-			app.unauthorizedErrorResponse(w, r, errors.New("invalid claims type"))
+			app.unauthorizedErrorResponse(w, r, errors.New("subject claim is missing or not a string"))
 		}
 
-		userID, ok := claims["sub"].(string)
+		subStr, ok := claims["sub"].(string)
 		if !ok {
 			app.unauthorizedErrorResponse(w, r, errors.New("could not get the user ID"))
+			return
+		}
+
+		userID, err := uuid.Parse(subStr)
+		if err != nil {
+			app.internalServerError(w, r, err)
 			return
 		}
 
@@ -55,7 +62,7 @@ func (app *Application) AuthTokenMiddliware(next http.Handler) http.Handler {
 	})
 }
 
-func (app *Application) getUser(c context.Context, id string) (*models.User, error) {
+func (app *Application) getUser(c context.Context, id uuid.UUID) (*models.User, error) {
 	user, err := app.Storage.Users.GetByID(c, id)
 	if err != nil {
 		return nil, err

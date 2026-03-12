@@ -29,6 +29,7 @@ func (app *Application) mount() http.Handler {
 	v1.HandleFunc("/auth/token", app.createAuthToken).Methods("POST")
 	v1.HandleFunc("/users", app.registerUserHandler).Methods("POST")
 	v1.HandleFunc("/books/{isbn}", app.getBookHandler).Methods("GET")
+	v1.HandleFunc("/books/{id}", app.getBookByID).Methods("GET")
 
 	protected := v1.PathPrefix("/").Subrouter()
 	protected.Use(app.AuthTokenMiddliware)

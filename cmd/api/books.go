@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 )
 
@@ -38,6 +39,31 @@ func (app *Application) getBookHandler(w http.ResponseWriter, r *http.Request) {
 		app.internalServerError(w, r, err)
 		return
 	}
+}
+
+func (app *Application) getBookByID(w http.ResponseWriter, r *http.Request) {
+	c := r.Context()
+	vars := mux.Vars(r)
+	rawID := vars["id"]
+	parsedID, err := uuid.Parse(rawID)
+
+	if err != nil {
+		app.internalServerError(w, r, errors.New("error parsing book id"))
+		return
+	}
+
+	book, err := app.Storage.Books.GetBookByID(c, parsedID)
+	if err != nil {
+		if errors.Is(err, store.ErrorNotFound) {
+			app.notFoundResponse(w, r, store.ErrorNotFound)
+			return
+		}
+
+		app.internalServerError(w, r, err)
+		return
+	}
+
+	app.jsonResponse(w, http.StatusOK, book)
 }
 
 func (app *Application) getBookByUserID(w http.ResponseWriter, r *http.Request) {
@@ -109,11 +135,14 @@ func (app *Application) createBookHandler(w http.ResponseWriter, r *http.Request
 
 func (app *Application) deleteBookHandler(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
-	isbn := vars["isbn"]
+	id, err := uuid.Parse(vars["id"])
+	if err != nil {
+		app.internalServerError(w, r, err)
+	}
 
 	c := r.Context()
 
-	if err := app.Storage.Books.Delete(c, isbn); err != nil {
+	if err := app.Storage.Books.Delete(c, id); err != nil {
 		switch {
 		case errors.Is(err, store.ErrorNotFound):
 			app.notFoundResponse(w, r, err)

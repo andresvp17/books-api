@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"os"
 	"sync"
+
+	"github.com/google/uuid"
 )
 
 type BooksJSONStore struct {
@@ -68,7 +70,25 @@ func (s *BooksJSONStore) saveToDisk() error {
 	return encoder.Encode(s.cache)
 }
 
-func (s *BooksJSONStore) GetBooksByUserID(c context.Context, id string) ([]models.Book, error) {
+func (s *BooksJSONStore) GetBookByID(c context.Context, id uuid.UUID) (*models.Book, error) {
+	if c.Err() != nil {
+		return nil, c.Err()
+	}
+
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	for i, b := range s.cache {
+		if s.cache[i].ID == id {
+			bookCopy := b
+			return &bookCopy, nil
+		}
+	}
+
+	return nil, store.ErrorNotFound
+}
+
+func (s *BooksJSONStore) GetBooksByUserID(c context.Context, id uuid.UUID) ([]models.Book, error) {
 	if c.Err() != nil {
 		return nil, c.Err()
 	}
@@ -162,7 +182,7 @@ func (s *BooksJSONStore) Update(c context.Context, book *models.Book) error {
 	return nil
 }
 
-func (s *BooksJSONStore) Delete(c context.Context, isbn string) error {
+func (s *BooksJSONStore) Delete(c context.Context, id uuid.UUID) error {
 	if c.Err() != nil {
 		return c.Err()
 	}
@@ -172,7 +192,7 @@ func (s *BooksJSONStore) Delete(c context.Context, isbn string) error {
 
 	idx := -1
 	for i := range s.cache {
-		if s.cache[i].Isbn == isbn {
+		if s.cache[i].ID == id {
 			idx = i
 			break
 		}

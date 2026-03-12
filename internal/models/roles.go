@@ -1,5 +1,7 @@
 package models
 
+import "github.com/google/uuid"
+
 type RoleField string
 
 const (
@@ -8,7 +10,7 @@ const (
 )
 
 type Role struct {
-	ID          string    `json:"id"`
+	ID          uuid.UUID `json:"id"`
 	Name        RoleField `json:"name"`
 	Description string    `json:"description"`
 	Level       int       `json:"level"`
