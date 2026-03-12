@@ -1,3 +1,3 @@
 -- name: GetRoleByName :one
 SELECT * FROM roles
-WHERE id = $1::TEXT;
+WHERE role_name = $1::TEXT;

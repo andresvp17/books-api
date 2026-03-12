@@ -5,6 +5,8 @@ import (
 	"books-api/internal/models"
 	"books-api/internal/store/postgres"
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 
 	"github.com/google/uuid"
@@ -90,7 +92,7 @@ func (s *BooksDBStore) Create(c context.Context, book *models.Book) error {
 		return fmt.Errorf("failed to create book with id %s: %w", book.ID, err)
 	}
 
-	return err
+	return nil
 }
 
 func (s *BooksDBStore) Update(c context.Context, book *models.Book) error {
@@ -105,15 +107,18 @@ func (s *BooksDBStore) Update(c context.Context, book *models.Book) error {
 		return fmt.Errorf("failed to update book with id %s: %w", book.ID, err)
 	}
 
-	return err
+	return nil
 }
 
 func (s *BooksDBStore) Delete(c context.Context, id uuid.UUID) error {
 	err := s.Q.DeleteBook(c, id)
 
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return fmt.Errorf("the user with id %s was not found to delete: %w", id, err)
+		}
 		return fmt.Errorf("failed to delete book with id %s: %w", id, err)
 	}
 
-	return err
+	return nil
 }

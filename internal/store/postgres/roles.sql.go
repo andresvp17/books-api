@@ -11,7 +11,7 @@ import (
 
 const getRoleByName = `-- name: GetRoleByName :one
 SELECT id, role_name, description, category_level FROM roles
-WHERE id = $1::TEXT
+WHERE role_name = $1::TEXT
 `
 
 func (q *Queries) GetRoleByName(ctx context.Context, dollar_1 string) (Role, error) {

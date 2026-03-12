@@ -2,7 +2,7 @@
 CREATE TABLE IF NOT EXISTS books (
     id UUID NOT NULL PRIMARY KEY,
     author TEXT NOT NULL,
-    isbn TEXT NOT NULL,
+    isbn TEXT NOT NULL UNIQUE,
     title TEXT NOT NULL,
     first_publish_year INTEGER NOT NULL,
     user_id UUID NOT NULL,
