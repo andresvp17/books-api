@@ -44,6 +44,7 @@ func (u *UsersDBStore) GetByEmail(c context.Context, email string) (*models.User
 		Username:  dbUser.Username,
 		Email:     dbUser.Email,
 		CreatedAt: dbUser.CreatedAt,
+		Password:  models.Password{Hash: []byte(dbUser.PasswordHash)},
 		UpdatedAt: dbUser.UpdatedAt,
 		Role:      models.RoleField(dbUser.RoleName),
 	}

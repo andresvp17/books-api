@@ -111,7 +111,10 @@ func (app *Application) createBookHandler(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	id := uuid.New()
+
 	book := &models.Book{
+		ID:               id,
 		Title:            bookPayload.Title,
 		Isbn:             bookPayload.Isbn,
 		Author:           bookPayload.Author,
@@ -135,14 +138,16 @@ func (app *Application) createBookHandler(w http.ResponseWriter, r *http.Request
 
 func (app *Application) deleteBookHandler(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
-	id, err := uuid.Parse(vars["id"])
+	rawID := vars["id"]
+	parsedID, err := uuid.Parse(rawID)
+
 	if err != nil {
 		app.internalServerError(w, r, err)
 	}
 
 	c := r.Context()
 
-	if err := app.Storage.Books.Delete(c, id); err != nil {
+	if err := app.Storage.Books.Delete(c, parsedID); err != nil {
 		switch {
 		case errors.Is(err, store.ErrorNotFound):
 			app.notFoundResponse(w, r, err)
@@ -157,16 +162,15 @@ func (app *Application) deleteBookHandler(w http.ResponseWriter, r *http.Request
 }
 
 func (app *Application) updateBookHandler(w http.ResponseWriter, r *http.Request) {
-	//bookCtx := getBookFromCtx(r)
 	vars := mux.Vars(r)
-	isbn, ok := vars["isbn"]
+	rawID := vars["id"]
+	parsedID, err := uuid.Parse(rawID)
 
-	if !ok {
-		app.badRequestResponse(w, r, errors.New("isbn parameter missing"))
-		return
+	if err != nil {
+		app.internalServerError(w, r, err)
 	}
 
-	book, err := app.Storage.Books.GetByIsbn(r.Context(), isbn)
+	book, err := app.Storage.Books.GetBookByID(r.Context(), parsedID)
 	if err != nil {
 		if errors.Is(err, store.ErrorNotFound) {
 			app.notFoundResponse(w, r, err)

@@ -33,7 +33,6 @@ func (p *Password) Set(text string) error {
 		return err
 	}
 
-	//p.text = &text
 	p.Hash = hash
 
 	return nil

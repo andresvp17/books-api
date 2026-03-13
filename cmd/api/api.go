@@ -36,11 +36,11 @@ func (app *Application) mount() http.Handler {
 
 	//PROTECTED ROUTES
 	protected.HandleFunc("/books", app.createBookHandler).Methods("POST")
-	protected.HandleFunc("/books/{isbn}", app.updateBookHandler).Methods("PATCH")
-	protected.HandleFunc("/books/{isbn}", app.deleteBookHandler).Methods("DELETE")
+	protected.HandleFunc("/books/{id}", app.updateBookHandler).Methods("PATCH")
+	protected.HandleFunc("/books/{id}", app.deleteBookHandler).Methods("DELETE")
+	protected.HandleFunc("/users/{id}", app.getUserHandler).Methods("GET")
 	protected.HandleFunc("/books/user", app.getBookByUserID).Methods("GET")
 	protected.HandleFunc("/users", app.listUserHandlers).Methods("GET")
-	protected.HandleFunc("/users/{id}", app.getUserHandler).Methods("GET")
 
 	return router
 }
