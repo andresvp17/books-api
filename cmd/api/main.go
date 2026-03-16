@@ -1,3 +1,8 @@
+// @title Books API Management
+// @version 1.0.0
+// @description A unified API for managing users and their book collections.
+// @host localhost:8080
+// @Basepath /v1
 package main
 
 import (

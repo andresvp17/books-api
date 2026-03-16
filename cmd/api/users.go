@@ -15,6 +15,7 @@ type userKey string
 
 const UserCtx userKey = "user"
 
+// CreateUserPayload represents the data needed to register a new user.
 type CreateUserPayload struct {
 	Username string           `json:"username"`
 	Email    string           `json:"email"`
@@ -22,6 +23,18 @@ type CreateUserPayload struct {
 	Role     models.RoleField `json:"role"`
 }
 
+// getUserHandler godoc
+// @Summary      Get user by ID
+// @Description  Retrieves a user by their UUID. Requires the caller to be authenticated and possess an elevated role (not "user").
+// @Tags         Users
+// @Produce      json
+// @Security     bearerAuth
+// @Param        id   path      string  true  "The UUID of the user to retrieve" Format(uuid)
+// @Success      200  {object}  models.User
+// @Failure      401  {string}  string "Unauthorized (User is not logged in or has insufficient permissions)"
+// @Failure      404  {string}  string "User not found"
+// @Failure      500  {string}  string "Internal server error"
+// @Router       /users/{id} [get]
 func (app *Application) getUserHandler(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	id, err := uuid.Parse(vars["id"])
@@ -61,11 +74,24 @@ func (app *Application) getUserHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// listUserHandlers godoc
+// @Summary      Get user by email
+// @Description  Fetches a user based on the required email query parameter. Requires authenticated access.
+// @Tags         Users
+// @Produce      json
+// @Security     bearerAuth
+// @Param        email query    string  true  "The email address of the user to search for" Format(email)
+// @Success      200  {object}  models.User
+// @Failure      400  {string}  string "Bad request (Missing the required 'email' query parameter)"
+// @Failure      404  {string}  string "User not found"
+// @Failure      500  {string}  string "Internal server error"
+// @Router       /users [get]
 func (app *Application) listUserHandlers(w http.ResponseWriter, r *http.Request) {
 	email := r.URL.Query().Get("email")
 
 	if email == "" {
 		app.badRequestResponse(w, r, errors.New("missing required query parameter: email"))
+		return
 	}
 
 	c := r.Context()
@@ -86,6 +112,18 @@ func (app *Application) listUserHandlers(w http.ResponseWriter, r *http.Request)
 	}
 }
 
+// registerUserHandler godoc
+// @Summary      Register a new user
+// @Description  Creates a new user in the database. This is a public endpoint.
+// @Tags         Users
+// @Accept       json
+// @Produce      json
+// @Param        payload body   CreateUserPayload true "User registration data"
+// @Success      201  {object}  map[string]interface{} "Returns a safe DTO of the created user (no password)"
+// @Failure      400  {string}  string "Bad request (invalid JSON or validation error)"
+// @Failure      409  {string}  string "Conflict (Email is already registered)"
+// @Failure      500  {string}  string "Internal server error"
+// @Router       /users [post]
 func (app *Application) registerUserHandler(w http.ResponseWriter, r *http.Request) {
 	var userPayload CreateUserPayload
 
@@ -132,6 +170,7 @@ func (app *Application) registerUserHandler(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	// Creating a safe Data Transfer Object (DTO) for the response
 	dto := map[string]any{
 		"id":       user.ID,
 		"username": user.Username,

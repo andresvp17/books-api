@@ -1,3 +1,6 @@
+// @summary Router of the API
+// @description Point where the router of the API lives
+// @tags Router
 package main
 
 import (
@@ -6,22 +9,34 @@ import (
 	"log"
 	"net/http"
 
+	_ "books-api/docs"
+
 	"github.com/gorilla/mux"
+	httpSwagger "github.com/swaggo/http-swagger"
 )
 
+// Application holds the core dependencies and runtime state for the API server.
+// It acts as the central receiver for all HTTP handlers, granting them safe
+// access to the database storage, authentication mechanisms, and configuration.
 type Application struct {
 	Configuration configuration
 	Storage       store.Storage
 	Auth          auth.Authenticator
 }
 
+// configuration holds internal operational settings for the application,
+// such as the network address and port the server should listen on.
 type configuration struct {
 	addr string
 }
 
+// mount sets up the routing table for the application using gorilla/mux.
+// It defines the base API versioning (/v1), separates public endpoints from
+// protected ones, applies the AuthTokenMiddleware to secured routes, and
+// maps URL patterns to their respective handler functions.
+// It returns a fully configured http.Handler ready to be served.
 func (app *Application) mount() http.Handler {
 	router := mux.NewRouter()
-
 	v1 := router.PathPrefix("/v1").Subrouter()
 
 	//PUBLIC ROUTES
@@ -30,6 +45,7 @@ func (app *Application) mount() http.Handler {
 	v1.HandleFunc("/users", app.registerUserHandler).Methods("POST")
 	v1.HandleFunc("/books/{isbn}", app.getBookHandler).Methods("GET")
 	v1.HandleFunc("/books/{id}", app.getBookByID).Methods("GET")
+	v1.HandleFunc("/books", app.getBookByName).Methods("GET")
 
 	protected := v1.PathPrefix("/").Subrouter()
 	protected.Use(app.AuthTokenMiddliware)
@@ -42,9 +58,14 @@ func (app *Application) mount() http.Handler {
 	protected.HandleFunc("/books/user", app.getBookByUserID).Methods("GET")
 	protected.HandleFunc("/users", app.listUserHandlers).Methods("GET")
 
+	router.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)
 	return router
 }
 
+// run configures and starts the main HTTP server.
+// It takes the fully configured router (mux) returned by the mount() function,
+// binds it to the address specified in the application's configuration,
+// logs the startup, and begins listening for incoming requests.
 func (app *Application) run(mux http.Handler) error {
 	server := &http.Server{
 		Addr:    app.Configuration.addr,

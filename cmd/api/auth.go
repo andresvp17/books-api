@@ -10,11 +10,24 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
+// CreateAuthTokenPayload represents the login credentials required to get a JWT.
 type CreateAuthTokenPayload struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
 }
 
+// createAuthToken godoc
+// @Summary      Create an authentication token
+// @Description  Authenticates a user using their email and password, returning a JWT bearer token for accessing protected endpoints.
+// @Tags         Authentication
+// @Accept       json
+// @Produce      json
+// @Param        payload body   CreateAuthTokenPayload true "User login credentials"
+// @Success      201  {object}  map[string]string "Returns a map containing the signed JWT token"
+// @Failure      400  {string}  string "Bad request (invalid JSON or missing credentials)"
+// @Failure      401  {string}  string "Unauthorized (invalid email or password)"
+// @Failure      500  {string}  string "Internal server error"
+// @Router       /auth/token [post]
 func (app *Application) createAuthToken(w http.ResponseWriter, r *http.Request) {
 	var authPayload CreateAuthTokenPayload
 

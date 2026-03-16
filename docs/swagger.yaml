@@ -1,0 +1,446 @@
+basePath: /v1
+definitions:
+  main.CreateAuthTokenPayload:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  main.CreateBookPayload:
+    properties:
+      author:
+        type: string
+      first_publish_year:
+        type: integer
+      isbn:
+        type: string
+      title:
+        type: string
+    type: object
+  main.CreateUserPayload:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+      role:
+        $ref: '#/definitions/models.RoleField'
+      username:
+        type: string
+    type: object
+  main.UpdateBookPayload:
+    properties:
+      author:
+        type: string
+      title:
+        maxLength: 100
+        type: string
+    type: object
+  models.Book:
+    properties:
+      author:
+        type: string
+      created_at:
+        type: string
+      first_publish_year:
+        type: integer
+      id:
+        type: string
+      isbn:
+        type: string
+      title:
+        type: string
+      updated_At:
+        type: string
+      user_id:
+        type: string
+    type: object
+  models.Password:
+    properties:
+      hash:
+        items:
+          format: int32
+          type: integer
+        type: array
+    type: object
+  models.RoleField:
+    enum:
+    - user
+    - admin
+    type: string
+    x-enum-varnames:
+    - RoleUser
+    - RoleAdmin
+  models.User:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      password:
+        $ref: '#/definitions/models.Password'
+      role:
+        $ref: '#/definitions/models.RoleField'
+      updated_at:
+        type: string
+      username:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: A unified API for managing users and their book collections.
+  title: Books API Management
+  version: 1.0.0
+paths:
+  /auth/token:
+    post:
+      consumes:
+      - application/json
+      description: Authenticates a user using their email and password, returning
+        a JWT bearer token for accessing protected endpoints.
+      parameters:
+      - description: User login credentials
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/main.CreateAuthTokenPayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Returns a map containing the signed JWT token
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad request (invalid JSON or missing credentials)
+          schema:
+            type: string
+        "401":
+          description: Unauthorized (invalid email or password)
+          schema:
+            type: string
+        "500":
+          description: Internal server error
+          schema:
+            type: string
+      summary: Create an authentication token
+      tags:
+      - Authentication
+  /books:
+    get:
+      description: Returns a list of books matching the name query parameter.
+      parameters:
+      - description: The title or name of the book to search for
+        in: query
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Book'
+            type: array
+        "404":
+          description: Books not found
+          schema:
+            type: string
+        "500":
+          description: Internal server error
+          schema:
+            type: string
+      summary: Search books by name
+      tags:
+      - Books
+    post:
+      consumes:
+      - application/json
+      description: Creates a new book in the database. Requires an authenticated user.
+      parameters:
+      - description: Book creation data
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/main.CreateBookPayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Book'
+        "400":
+          description: Bad request (invalid JSON or validation failed)
+          schema:
+            type: string
+        "409":
+          description: Conflict (book with this ISBN already exists)
+          schema:
+            type: string
+        "500":
+          description: Internal server error
+          schema:
+            type: string
+      security:
+      - bearerAuth: []
+      summary: Create a new book
+      tags:
+      - Books
+  /books/{id}:
+    delete:
+      description: Deletes a book from the database by its UUID.
+      parameters:
+      - description: The UUID of the book to delete
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Book not found
+          schema:
+            type: string
+        "500":
+          description: Internal server error
+          schema:
+            type: string
+      security:
+      - bearerAuth: []
+      summary: Delete a book
+      tags:
+      - Books
+    get:
+      description: Retrieves a specific book by its UUID.
+      parameters:
+      - description: The UUID of the book
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Book'
+        "404":
+          description: Book not found
+          schema:
+            type: string
+        "500":
+          description: Internal server error
+          schema:
+            type: string
+      summary: Get a book by ID
+      tags:
+      - Books
+    patch:
+      consumes:
+      - application/json
+      description: Partially updates a book's title and/or author.
+      parameters:
+      - description: The UUID of the book to update
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Update data
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/main.UpdateBookPayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Book'
+        "400":
+          description: Bad request (validation failed)
+          schema:
+            type: string
+        "404":
+          description: Book not found
+          schema:
+            type: string
+        "500":
+          description: Internal server error
+          schema:
+            type: string
+      security:
+      - bearerAuth: []
+      summary: Update a book
+      tags:
+      - Books
+  /books/isbn/{isbn}:
+    get:
+      description: Retrieves a specific book using its ISBN string.
+      parameters:
+      - description: The ISBN of the book
+        in: path
+        name: isbn
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Book'
+        "500":
+          description: Internal server error
+          schema:
+            type: string
+      summary: Get a book by ISBN
+      tags:
+      - Books
+  /books/user:
+    get:
+      description: Retrieves a list of books belonging to the authenticated user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Book'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+        "500":
+          description: Internal server error
+          schema:
+            type: string
+      security:
+      - bearerAuth: []
+      summary: Get books for current user
+      tags:
+      - Books
+  /users:
+    get:
+      description: Fetches a user based on the required email query parameter. Requires
+        authenticated access.
+      parameters:
+      - description: The email address of the user to search for
+        format: email
+        in: query
+        name: email
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+        "400":
+          description: Bad request (Missing the required 'email' query parameter)
+          schema:
+            type: string
+        "404":
+          description: User not found
+          schema:
+            type: string
+        "500":
+          description: Internal server error
+          schema:
+            type: string
+      security:
+      - bearerAuth: []
+      summary: Get user by email
+      tags:
+      - Users
+    post:
+      consumes:
+      - application/json
+      description: Creates a new user in the database. This is a public endpoint.
+      parameters:
+      - description: User registration data
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/main.CreateUserPayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Returns a safe DTO of the created user (no password)
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad request (invalid JSON or validation error)
+          schema:
+            type: string
+        "409":
+          description: Conflict (Email is already registered)
+          schema:
+            type: string
+        "500":
+          description: Internal server error
+          schema:
+            type: string
+      summary: Register a new user
+      tags:
+      - Users
+  /users/{id}:
+    get:
+      description: Retrieves a user by their UUID. Requires the caller to be authenticated
+        and possess an elevated role (not "user").
+      parameters:
+      - description: The UUID of the user to retrieve
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+        "401":
+          description: Unauthorized (User is not logged in or has insufficient permissions)
+          schema:
+            type: string
+        "404":
+          description: User not found
+          schema:
+            type: string
+        "500":
+          description: Internal server error
+          schema:
+            type: string
+      security:
+      - bearerAuth: []
+      summary: Get user by ID
+      tags:
+      - Users
+swagger: "2.0"

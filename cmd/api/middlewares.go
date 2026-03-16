@@ -11,6 +11,12 @@ import (
 	"github.com/google/uuid"
 )
 
+// AuthTokenMiddliware intercepts incoming HTTP requests to protect secure routes.
+// It checks for the presence of a valid JWT in the "Authorization: Bearer <token>" header.
+// If the token is valid, it extracts the user ID (from the "sub" claim), fetches the
+// corresponding user from the database, and injects that user into the request's context.
+// If the token is missing, malformed, invalid, or the user cannot be found, it halts
+// the request and returns a 401 Unauthorized response.
 func (app *Application) AuthTokenMiddliware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		authHeader := r.Header.Get("Authorization")
@@ -35,6 +41,7 @@ func (app *Application) AuthTokenMiddliware(next http.Handler) http.Handler {
 		claims, ok := jwtToken.Claims.(jwt.MapClaims)
 		if !ok {
 			app.unauthorizedErrorResponse(w, r, errors.New("subject claim is missing or not a string"))
+			return
 		}
 
 		subStr, ok := claims["sub"].(string)
@@ -62,6 +69,9 @@ func (app *Application) AuthTokenMiddliware(next http.Handler) http.Handler {
 	})
 }
 
+// getUser is an internal helper function that retrieves a User model from the
+// storage layer using their UUID. It is primarily used by the AuthTokenMiddliware
+// to load the user profile associated with a validated JWT.
 func (app *Application) getUser(c context.Context, id uuid.UUID) (*models.User, error) {
 	user, err := app.Storage.Users.GetByID(c, id)
 	if err != nil {

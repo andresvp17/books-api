@@ -21,6 +21,10 @@ WHERE isbn = $1::TEXT;
 SELECT * FROM books
 WHERE user_id = $1::UUID;
 
+-- name: GetByName :many
+SELECT * FROM books
+WHERE title ILIKE $1::TEXT || '%';
+
 -- name: GetBookByID :one
 SELECT * FROM books
 WHERE id = $1::UUID;

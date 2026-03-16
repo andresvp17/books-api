@@ -20,6 +20,7 @@ type Books interface {
 	GetBooksByUserID(context.Context, uuid.UUID) ([]models.Book, error)
 	GetBookByID(context.Context, uuid.UUID) (*models.Book, error)
 	GetByIsbn(context.Context, string) (*models.Book, error)
+	GetByName(context.Context, string) ([]models.Book, error)
 	Create(context.Context, *models.Book) error
 	Update(context.Context, *models.Book) error
 	Delete(context.Context, uuid.UUID) error

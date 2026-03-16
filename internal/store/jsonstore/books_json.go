@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"strings"
 	"sync"
 
 	"github.com/google/uuid"
@@ -86,6 +87,24 @@ func (s *BooksJSONStore) GetBookByID(c context.Context, id uuid.UUID) (*models.B
 	}
 
 	return nil, store.ErrorNotFound
+}
+
+func (s *BooksJSONStore) GetByName(c context.Context, name string) ([]models.Book, error) {
+	if c.Err() != nil {
+		return nil, c.Err()
+	}
+
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	books := make([]models.Book, 0)
+	for _, b := range s.cache {
+		if strings.Contains(strings.ToLower(name), strings.ToLower(b.Title)) {
+			books = append(books, b)
+		}
+	}
+
+	return books, nil
 }
 
 func (s *BooksJSONStore) GetBooksByUserID(c context.Context, id uuid.UUID) ([]models.Book, error) {

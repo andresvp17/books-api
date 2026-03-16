@@ -76,6 +76,36 @@ func (s *BooksDBStore) GetBooksByUserID(c context.Context, id uuid.UUID) ([]mode
 	return books, nil
 }
 
+func (s *BooksDBStore) GetByName(c context.Context, name string) ([]models.Book, error) {
+	if name == "" {
+		return nil, errors.New("book's name cannot be empty")
+	}
+
+	dbBooks, err := s.Q.GetByName(c, name)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errors.New("no rows returned for this search term")
+		}
+
+		return nil, err
+	}
+
+	books := make([]models.Book, 0, len(dbBooks))
+	for _, b := range dbBooks {
+		books = append(books, models.Book{
+			ID:               b.ID,
+			UserID:           b.UserID,
+			Author:           b.Author,
+			Title:            b.Title,
+			FirstPublishYear: int(b.FirstPublishYear),
+			CreatedAt:        b.CreatedAt,
+			UpdatedAt:        b.UpdatedAt,
+		})
+	}
+
+	return books, nil
+}
+
 func (s *BooksDBStore) Create(c context.Context, book *models.Book) error {
 	err := s.Q.CreateBook(c, postgres.CreateBookParams{
 		ID:               book.ID,

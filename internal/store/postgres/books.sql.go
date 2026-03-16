@@ -133,6 +133,43 @@ func (q *Queries) GetBooksByUserID(ctx context.Context, dollar_1 uuid.UUID) ([]B
 	return items, nil
 }
 
+const getByName = `-- name: GetByName :many
+SELECT id, author, isbn, title, first_publish_year, user_id, created_at, updated_at FROM books
+WHERE title ILIKE $1::TEXT || '%'
+`
+
+func (q *Queries) GetByName(ctx context.Context, dollar_1 string) ([]Book, error) {
+	rows, err := q.db.QueryContext(ctx, getByName, dollar_1)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Book
+	for rows.Next() {
+		var i Book
+		if err := rows.Scan(
+			&i.ID,
+			&i.Author,
+			&i.Isbn,
+			&i.Title,
+			&i.FirstPublishYear,
+			&i.UserID,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const updateBook = `-- name: UpdateBook :exec
 UPDATE books
 SET
