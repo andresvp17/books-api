@@ -19,15 +19,15 @@ import (
 // It acts as the central receiver for all HTTP handlers, granting them safe
 // access to the database storage, authentication mechanisms, and configuration.
 type Application struct {
-	Configuration configuration
+	Configuration Configuration
 	Storage       store.Storage
 	Auth          auth.Authenticator
 }
 
-// configuration holds internal operational settings for the application,
+// Configuration holds internal operational settings for the application,
 // such as the network address and port the server should listen on.
-type configuration struct {
-	addr string
+type Configuration struct {
+	Addr string
 }
 
 // mount sets up the routing table for the application using gorilla/mux.
@@ -43,8 +43,8 @@ func (app *Application) mount() http.Handler {
 	v1.HandleFunc("/health", app.HealthCheckHandler).Methods("GET")
 	v1.HandleFunc("/auth/token", app.createAuthToken).Methods("POST")
 	v1.HandleFunc("/users", app.registerUserHandler).Methods("POST")
-	v1.HandleFunc("/books/{isbn}", app.getBookHandler).Methods("GET")
-	v1.HandleFunc("/books/{id}", app.getBookByID).Methods("GET")
+	v1.HandleFunc("/books/{{isbn:[0-9\\-]+}", app.getBookHandler).Methods("GET")
+	v1.HandleFunc("/books/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}", app.getBookByID).Methods("GET")
 	v1.HandleFunc("/books", app.getBookByName).Methods("GET")
 
 	protected := v1.PathPrefix("/").Subrouter()
@@ -52,9 +52,9 @@ func (app *Application) mount() http.Handler {
 
 	//PROTECTED ROUTES
 	protected.HandleFunc("/books", app.createBookHandler).Methods("POST")
-	protected.HandleFunc("/books/{id}", app.updateBookHandler).Methods("PATCH")
-	protected.HandleFunc("/books/{id}", app.deleteBookHandler).Methods("DELETE")
-	protected.HandleFunc("/users/{id}", app.getUserHandler).Methods("GET")
+	protected.HandleFunc("/books/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}", app.updateBookHandler).Methods("PATCH")
+	protected.HandleFunc("/books/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}", app.deleteBookHandler).Methods("DELETE")
+	protected.HandleFunc("/users/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}", app.getUserHandler).Methods("GET")
 	protected.HandleFunc("/books/user", app.getBookByUserID).Methods("GET")
 	protected.HandleFunc("/users", app.listUserHandlers).Methods("GET")
 
@@ -68,10 +68,10 @@ func (app *Application) mount() http.Handler {
 // logs the startup, and begins listening for incoming requests.
 func (app *Application) run(mux http.Handler) error {
 	server := &http.Server{
-		Addr:    app.Configuration.addr,
+		Addr:    app.Configuration.Addr,
 		Handler: mux,
 	}
 
-	log.Printf("Server running on port %s", app.Configuration.addr)
+	log.Printf("Server running on port %s", app.Configuration.Addr)
 	return server.ListenAndServe()
 }

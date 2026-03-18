@@ -24,8 +24,8 @@ func main() {
 		log.Fatal("Error loading .env file")
 	}
 
-	config := configuration{
-		addr: os.Getenv("ADRR"),
+	config := Configuration{
+		Addr: os.Getenv("ADRR"),
 	}
 
 	/*

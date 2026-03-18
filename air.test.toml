@@ -1,0 +1,16 @@
+root = "."
+tmp_dir = "tmp"
+
+[build]
+# Build the app from your cmd/api folder
+cmd = "go test -v ./cmd/api/..."
+# Run the binary with a specific port
+bin = "go test -v ./cmd/api/..."
+# This is the key: set the PORT environment variable here
+full_bin = ""
+
+[log]
+time = true
+
+[color]
+main = "magenta"
